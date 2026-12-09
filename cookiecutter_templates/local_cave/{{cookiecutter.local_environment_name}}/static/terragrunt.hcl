@@ -11,3 +11,11 @@ terraform {
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }
+
+# Optional CAVE Diver storage ownership. Uncomment both create flags for new
+# private buckets with generated names, or leave each flag false and provide
+# cave_diver_{cache,content}_bucket_name in root.hcl to use existing buckets.
+# inputs = {
+#   cave_diver_create_cache_bucket   = true
+#   cave_diver_create_content_bucket = true
+# }

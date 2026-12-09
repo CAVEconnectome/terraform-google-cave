@@ -249,3 +249,109 @@ variable "sql_backup_retained_count" {
   type        = number
   default     = null
 }
+
+# --- CAVE Diver storage ---
+# Terraform cannot safely probe for a bucket and then conditionally declare the
+# same resource: a data-source miss aborts planning, while declaring an
+# already-existing bucket requires import. The create flags therefore make
+# ownership explicit:
+#   create=true                 -> this module creates/manages the bucket
+#   create=false + name != ""   -> use an existing, externally managed bucket
+#   create=false + name == ""   -> that storage feature is disabled
+variable "cave_diver_create_cache_bucket" {
+  description = "Create and manage the CAVE Diver cache/userdata bucket. If true and no name is supplied, a deterministic name is generated."
+  type        = bool
+  default     = false
+}
+
+variable "cave_diver_cache_bucket_name" {
+  description = "CAVE Diver cache/userdata bucket name. With create=false, names an existing bucket; with create=true, optionally overrides the generated name."
+  type        = string
+  default     = ""
+
+  validation {
+    condition = var.cave_diver_cache_bucket_name == "" || (
+      length(var.cave_diver_cache_bucket_name) >= 3 &&
+      length(var.cave_diver_cache_bucket_name) <= 63 &&
+      can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_cache_bucket_name))
+    )
+    error_message = "cave_diver_cache_bucket_name must be empty or a valid 3-63 character GCS bucket name without gs://."
+  }
+}
+
+variable "cave_diver_create_content_bucket" {
+  description = "Create and manage the read-only CAVE Diver dataset-content bucket. If true and no name is supplied, a deterministic name is generated."
+  type        = bool
+  default     = false
+}
+
+variable "cave_diver_content_bucket_name" {
+  description = "CAVE Diver dataset-content bucket name. With create=false, names an existing bucket; with create=true, optionally overrides the generated name."
+  type        = string
+  default     = ""
+
+  validation {
+    condition = var.cave_diver_content_bucket_name == "" || (
+      length(var.cave_diver_content_bucket_name) >= 3 &&
+      length(var.cave_diver_content_bucket_name) <= 63 &&
+      can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_content_bucket_name))
+    )
+    error_message = "cave_diver_content_bucket_name must be empty or a valid 3-63 character GCS bucket name without gs://."
+  }
+}
+
+variable "cave_diver_gcs_prefix" {
+  description = "Object prefix used by CAVE Diver inside the cache bucket. Created-bucket lifecycle rules are scoped to its default/ and longlived/ children."
+  type        = string
+  default     = "cache/"
+
+  validation {
+    condition     = trim(var.cave_diver_gcs_prefix, "/") != "" && !can(regex("(^|/)\\.\\.(/|$)", var.cave_diver_gcs_prefix))
+    error_message = "cave_diver_gcs_prefix must be a non-empty relative object prefix without '..' path segments."
+  }
+}
+
+variable "cave_diver_cache_soft_delete_retention_days" {
+  description = <<-EOT
+    Soft-delete retention for a Terraform-managed cache bucket, in days. Null
+    leaves the GCS default (7 days). Soft delete keeps every deleted object
+    billable for the retention period, and this bucket deletes its ordinary
+    cache objects after cave_diver_cache_default_retention_days, so the default
+    multiplies stored cache several times over. 0 turns it off. Soft delete is
+    bucket-wide: turning it off also removes the recovery window for personal
+    recipes under userdata/.
+  EOT
+  type        = number
+  default     = null
+
+  validation {
+    condition = var.cave_diver_cache_soft_delete_retention_days == null || try(
+      var.cave_diver_cache_soft_delete_retention_days == 0 ||
+      (var.cave_diver_cache_soft_delete_retention_days >= 7 && var.cave_diver_cache_soft_delete_retention_days <= 90),
+      false,
+    )
+    error_message = "cave_diver_cache_soft_delete_retention_days must be null, 0, or between 7 and 90."
+  }
+}
+
+variable "cave_diver_cache_default_retention_days" {
+  description = "Lifecycle age for ordinary materialization cache objects in a Terraform-managed cache bucket."
+  type        = number
+  default     = 2
+
+  validation {
+    condition     = var.cave_diver_cache_default_retention_days >= 1
+    error_message = "cave_diver_cache_default_retention_days must be at least 1."
+  }
+}
+
+variable "cave_diver_cache_longlived_retention_days" {
+  description = "Lifecycle age for long-lived release cache objects in a Terraform-managed cache bucket."
+  type        = number
+  default     = 730
+
+  validation {
+    condition     = var.cave_diver_cache_longlived_retention_days >= 1
+    error_message = "cave_diver_cache_longlived_retention_days must be at least 1."
+  }
+}

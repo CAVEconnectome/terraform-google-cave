@@ -75,6 +75,20 @@ releases:
       - ${skeletoncache_defaults}
       # - skeletoncache.yaml  # optional user override
 
+  # The cave-diver chart refuses to render without at least one datastack YAML
+  # in caveDiver.deploymentConfig.files (the app would not start without one).
+  # Ships disabled so a fresh deployment applies cleanly.
+  - name: cave-diver
+    installed: false       # flip to true once cave-diver.yaml.gotmpl below supplies the config
+    namespace: ${cave_diver_namespace}
+    chart: cave/cave-diver
+    version: 0.1.0
+    values:
+      - ${cluster_values}
+      - ${cave_diver_defaults}
+      # Use .gotmpl for deployment config so it can call readFile:
+      # - cave-diver.yaml.gotmpl
+
   # The dash chart has no default for dash.config and its configmap pipes that value
   # through `indent`, so the release cannot render until dash.yaml supplies a config
   # file and secretKey. Ships disabled so a fresh deployment applies cleanly.
