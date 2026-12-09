@@ -68,6 +68,26 @@ resource "local_file" "values_ray" {
   file_permission = "0644"
 }
 
+# Defaults for the cave-diver chart. cave_diver.tf creates a dedicated GKE
+# Workload Identity only when at least one gs:// source/cache is configured.
+resource "local_file" "values_cave_diver" {
+  filename = "${var.helm_config_dir}/cave-diver.defaults.yaml"
+  content = templatefile("${path.module}/templates/cave-diver.tpl", {
+    project_id              = var.project_id,
+    service_account_name    = local.cave_diver_storage_enabled ? var.cave_diver_kubernetes_service_account_name : "",
+    gcs_enabled             = var.cave_diver_gcs_bucket != "",
+    gcs_bucket              = var.cave_diver_gcs_bucket,
+    # Same normalisation as local_infrastructure (exactly one trailing slash),
+    # so the app writes into the partitions the bucket lifecycle rules match
+    # even when this module is given the prefix directly.
+    gcs_prefix              = "${trim(var.cave_diver_gcs_prefix, "/")}/",
+    content_base_uri        = var.cave_diver_content_base_uri,
+    feature_tables_base_uri = var.cave_diver_feature_tables_base_uri,
+    image_tag               = var.cave_diver_image_tag
+  })
+  file_permission = "0644"
+}
+
 resource "local_file" "values_annotation" {
   filename = "${var.helm_config_dir}/annotation.defaults.yaml"
   content = templatefile("${path.module}/templates/annotation.tpl", {
@@ -174,7 +194,9 @@ resource "local_file" "bootstrap_helmfile_example" {
     skeletoncache_defaults  = "skeletoncache.defaults.yaml",
     catalog_defaults        = "catalog.defaults.yaml"
     landingpage_defaults    = "landingpage.defaults.yaml",
-    ray_defaults            = "ray.defaults.yaml"
+    ray_defaults            = "ray.defaults.yaml",
+    cave_diver_defaults     = "cave-diver.defaults.yaml",
+    cave_diver_namespace    = var.cave_diver_kubernetes_namespace
   })
   file_permission = "0644"
 }

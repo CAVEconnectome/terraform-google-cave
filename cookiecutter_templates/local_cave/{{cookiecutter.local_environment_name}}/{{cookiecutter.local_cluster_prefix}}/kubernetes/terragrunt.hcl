@@ -35,4 +35,12 @@ inputs = {
   l2cache_worker_subscription                = dependency.cluster.outputs.l2cache_worker_subscription
   l2cache_high_priority_trigger_subscription = dependency.cluster.outputs.l2cache_high_priority_trigger_subscription
   l2cache_low_priority_trigger_subscription  = dependency.cluster.outputs.l2cache_low_priority_trigger_subscription
+
+  # CAVE Diver storage is owned/resolved by the long-lived static layer. Empty
+  # outputs keep the corresponding feature disabled. Keep deployment YAML in
+  # the helmfile tree and load it with cave-diver.yaml.gotmpl + readFile.
+  cave_diver_gcs_bucket              = dependency.static.outputs.cave_diver_cache_bucket_name
+  cave_diver_gcs_prefix              = dependency.static.outputs.cave_diver_gcs_prefix
+  cave_diver_content_base_uri        = dependency.static.outputs.cave_diver_content_base_uri
+  cave_diver_feature_tables_base_uri = dependency.static.outputs.cave_diver_content_base_uri
 }

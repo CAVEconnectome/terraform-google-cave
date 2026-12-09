@@ -21,6 +21,120 @@ locals {
   # Extract bucket name (first part before /) for Terraform resources and IAM permissions
   materialization_dump_bucket_name      = length(split("/", local.materialization_dump_bucket_path_raw)) > 1 ? split("/", local.materialization_dump_bucket_path_raw)[0] : local.materialization_dump_bucket_path_raw
   materialization_upload_bucket_name    = length(split("/", local.materialization_upload_bucket_path_raw)) > 1 ? split("/", local.materialization_upload_bucket_path_raw)[0] : local.materialization_upload_bucket_path_raw
+
+  cave_diver_cache_bucket_default_raw = lower(replace(
+    "${var.project_id}-${var.owner}-${var.environment}-cave-diver-cache",
+    "/[^a-z0-9._-]/",
+    "-",
+  ))
+  cave_diver_content_bucket_default_raw = lower(replace(
+    "${var.project_id}-${var.owner}-${var.environment}-cave-diver-content",
+    "/[^a-z0-9._-]/",
+    "-",
+  ))
+  cave_diver_cache_bucket_default = length(local.cave_diver_cache_bucket_default_raw) <= 63 ? trim(local.cave_diver_cache_bucket_default_raw, ".-") : format(
+    "%s-%s",
+    trim(substr(local.cave_diver_cache_bucket_default_raw, 0, 56), ".-"),
+    substr(sha1(local.cave_diver_cache_bucket_default_raw), 0, 6),
+  )
+  cave_diver_content_bucket_default = length(local.cave_diver_content_bucket_default_raw) <= 63 ? trim(local.cave_diver_content_bucket_default_raw, ".-") : format(
+    "%s-%s",
+    trim(substr(local.cave_diver_content_bucket_default_raw, 0, 56), ".-"),
+    substr(sha1(local.cave_diver_content_bucket_default_raw), 0, 6),
+  )
+  cave_diver_cache_bucket_name = var.cave_diver_cache_bucket_name != "" ? var.cave_diver_cache_bucket_name : local.cave_diver_cache_bucket_default
+  cave_diver_content_bucket_name = var.cave_diver_content_bucket_name != "" ? var.cave_diver_content_bucket_name : local.cave_diver_content_bucket_default
+  cave_diver_cache_enabled = (
+    var.cave_diver_create_cache_bucket ||
+    var.cave_diver_cache_bucket_name != ""
+  )
+  cave_diver_content_enabled = (
+    var.cave_diver_create_content_bucket ||
+    var.cave_diver_content_bucket_name != ""
+  )
+  cave_diver_content_shares_cache = (
+    local.cave_diver_cache_enabled &&
+    local.cave_diver_content_enabled &&
+    local.cave_diver_cache_bucket_name == local.cave_diver_content_bucket_name
+  )
+  cave_diver_cache_prefix = "${trim(var.cave_diver_gcs_prefix, "/")}/"
+}
+
+############################################################
+# CAVE Diver cache + independently managed dataset content
+############################################################
+
+resource "google_storage_bucket" "cave_diver_cache" {
+  count = var.cave_diver_create_cache_bucket ? 1 : 0
+
+  name                        = local.cave_diver_cache_bucket_name
+  project                     = var.project_id
+  location                    = var.region
+  storage_class               = "STANDARD"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = false
+
+  dynamic "soft_delete_policy" {
+    for_each = var.cave_diver_cache_soft_delete_retention_days == null ? [] : [var.cave_diver_cache_soft_delete_retention_days]
+    content {
+      retention_duration_seconds = soft_delete_policy.value * 86400
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.cave_diver_cache_longlived_retention_days >= var.cave_diver_cache_default_retention_days
+      error_message = "CAVE Diver long-lived cache retention must be at least the default retention."
+    }
+  }
+
+  lifecycle_rule {
+    condition {
+      age            = var.cave_diver_cache_default_retention_days
+      matches_prefix = ["${local.cave_diver_cache_prefix}default/"]
+    }
+    action {
+      type = "Delete"
+    }
+  }
+
+  lifecycle_rule {
+    condition {
+      age            = var.cave_diver_cache_longlived_retention_days
+      matches_prefix = ["${local.cave_diver_cache_prefix}longlived/"]
+    }
+    action {
+      type = "Delete"
+    }
+  }
+
+  labels = {
+    environment = var.environment
+    owner       = var.owner
+    component   = "cave-diver-cache"
+  }
+}
+
+# A deployment can deliberately use the cache bucket for content too. In that
+# case one bucket resource is enough and the cache lifecycle remains safely
+# scoped below <prefix>/{default,longlived}/; recipes/ and userdata/ survive.
+resource "google_storage_bucket" "cave_diver_content" {
+  count = var.cave_diver_create_content_bucket && !local.cave_diver_content_shares_cache ? 1 : 0
+
+  name                        = local.cave_diver_content_bucket_name
+  project                     = var.project_id
+  location                    = var.region
+  storage_class               = "STANDARD"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = false
+
+  labels = {
+    environment = var.environment
+    owner       = var.owner
+    component   = "cave-diver-content"
+  }
 }
 
 resource "google_storage_bucket" "skeleton_cache" {

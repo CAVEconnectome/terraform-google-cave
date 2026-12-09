@@ -45,6 +45,72 @@ High level workflow:
 
 Note: The Helm charts target Google Cloud (GKE) and Google Cloud services (e.g., Pub/Sub, GCS, Workload Identity). Other Kubernetes platforms may require adjustments; see the cave-helm-charts README for portability notes.
 
+### CAVE Diver
+
+The `local_kubernetes` module renders `cave-diver.defaults.yaml` and adds the
+`cave/cave-diver` release to `helmfile.yaml.example`. Configure durable storage
+in the long-lived `local_infrastructure` Terragrunt unit:
+
+```hcl
+inputs = {
+  cave_diver_create_cache_bucket   = true
+  cave_diver_create_content_bucket = true
+  cave_diver_gcs_prefix            = "production/cache/"
+}
+```
+
+The static module exposes the resolved names/URI as
+`cave_diver_cache_bucket_name`, `cave_diver_gcs_prefix`,
+`cave_diver_content_bucket_name`, and `cave_diver_content_base_uri`; pass those
+dependency outputs to the `local_kubernetes` unit as shown in the Cookiecutter
+template. Passing the resolved prefix is important: it guarantees the app
+writes into the same partitions targeted by the bucket lifecycle. Created
+cache buckets include rules for `<prefix>/default/` (2 days) and
+`<prefix>/longlived/` (730 days). Marker files, dataset content, and personal
+recipes do not match those rules.
+
+GCS soft delete (7 days by default) keeps every deleted cache object billable
+for that long, which multiplies what a two-day cache costs to store. Set
+`cave_diver_cache_soft_delete_retention_days = 0` to turn it off on a managed
+cache bucket. It is bucket-wide, so that also removes the recovery window for
+personal recipes; the default (`null`) leaves the GCS behaviour unchanged.
+
+The generated `helmfile.yaml.example` lists the `cave-diver` release with
+`installed: false`. The chart will not render until
+`caveDiver.deploymentConfig.files` holds at least one datastack YAML, so enable
+the release once `cave-diver.yaml.gotmpl` supplies it.
+
+To use existing buckets instead, keep the corresponding create flag false and
+provide its name:
+
+```hcl
+inputs = {
+  cave_diver_create_cache_bucket   = false
+  cave_diver_cache_bucket_name     = "existing-cache-bucket"
+  cave_diver_create_content_bucket = false
+  cave_diver_content_bucket_name   = "existing-content-bucket"
+}
+```
+
+Terraform cannot safely auto-probe a globally named GCS bucket and then decide
+whether to declare it—the failed lookup aborts planning, while declaring an
+existing bucket requires import—so the create flags make ownership explicit.
+Existing buckets retain their externally managed lifecycle configuration.
+
+When any resolved `gs://` input is present, the Kubernetes module creates a
+dedicated Google ServiceAccount and Kubernetes ServiceAccount, binds them with
+GKE Workload Identity, and grants only `roles/storage.objectUser` on the cache
+bucket plus `roles/storage.objectViewer` on separate content buckets. It
+creates no JSON service-account key and no CAVE token secret.
+
+Deployment-owned YAML stays in the environment repository. Add a
+`cave-diver.yaml.gotmpl` after the generated defaults in Helmfile and populate
+`caveDiver.deploymentConfig.files` with Helmfile's `readFile`; the chart
+projects those keys into `/app/config`. Recipes under the GCS content URI form
+the independently updated dataset layer, while personal recipes use the cache
+bucket's `userdata/` prefix. See the cave-diver chart README for the complete
+file example and path contract.
+
 ### Visual overview
 
 ![CAVE on GCP – Architecture](docs/architecture.png)
@@ -92,4 +158,3 @@ We have made two scripts to assist with this process. To use them navigate to yo
     - api.em.allen-tech.org (production URL)
     - api5.em.allen-tech.org (automatically made)
   cluster_name: {{ cluster_prefix }}-cave
-
