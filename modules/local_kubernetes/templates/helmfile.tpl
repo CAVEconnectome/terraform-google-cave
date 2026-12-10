@@ -82,7 +82,7 @@ releases:
     installed: false       # flip to true once cave-diver.yaml.gotmpl below supplies the config
     namespace: ${cave_diver_namespace}
     chart: cave/cave-diver
-    version: 0.1.0
+    version: 0.1.1
     values:
       - ${cluster_values}
       - ${cave_diver_defaults}
