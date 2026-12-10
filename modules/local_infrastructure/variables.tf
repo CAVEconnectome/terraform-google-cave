@@ -259,13 +259,13 @@ variable "sql_backup_retained_count" {
 #   create=false + name != ""   -> use an existing, externally managed bucket
 #   create=false + name == ""   -> that storage feature is disabled
 variable "cave_diver_create_cache_bucket" {
-  description = "Create and manage the CAVE Diver cache/userdata bucket. If true and no name is supplied, a deterministic name is generated."
+  description = "Create and manage the CAVE Diver cache bucket. If true and no name is supplied, a deterministic name is generated."
   type        = bool
   default     = false
 }
 
 variable "cave_diver_cache_bucket_name" {
-  description = "CAVE Diver cache/userdata bucket name. With create=false, names an existing bucket; with create=true, optionally overrides the generated name."
+  description = "CAVE Diver cache bucket name. With create=false, names an existing bucket; with create=true, optionally overrides the generated name."
   type        = string
   default     = ""
 
@@ -276,6 +276,33 @@ variable "cave_diver_cache_bucket_name" {
       can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_cache_bucket_name))
     )
     error_message = "cave_diver_cache_bucket_name must be empty or a valid 3-63 character GCS bucket name without gs://."
+  }
+}
+
+variable "cave_diver_create_userdata_bucket" {
+  description = <<-EOT
+    Create and manage the CAVE Diver userdata bucket, which holds per-user files
+    (personal recipes). Separate from the cache bucket on purpose: it has no
+    lifecycle rules and keeps the GCS default soft-delete window, because these
+    objects are the only copy of something a user made. If true and no name is
+    supplied, a deterministic name is generated.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "cave_diver_userdata_bucket_name" {
+  description = "CAVE Diver userdata bucket name. With create=false, names an existing bucket; with create=true, optionally overrides the generated name."
+  type        = string
+  default     = ""
+
+  validation {
+    condition = var.cave_diver_userdata_bucket_name == "" || (
+      length(var.cave_diver_userdata_bucket_name) >= 3 &&
+      length(var.cave_diver_userdata_bucket_name) <= 63 &&
+      can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_userdata_bucket_name))
+    )
+    error_message = "cave_diver_userdata_bucket_name must be empty or a valid 3-63 character GCS bucket name without gs://."
   }
 }
 
@@ -317,9 +344,9 @@ variable "cave_diver_cache_soft_delete_retention_days" {
     leaves the GCS default (7 days). Soft delete keeps every deleted object
     billable for the retention period, and this bucket deletes its ordinary
     cache objects after cave_diver_cache_default_retention_days, so the default
-    multiplies stored cache several times over. 0 turns it off. Soft delete is
-    bucket-wide: turning it off also removes the recovery window for personal
-    recipes under userdata/.
+    multiplies stored cache several times over. 0 turns it off. Nothing a user
+    made lives in this bucket (personal recipes have their own, see
+    cave_diver_create_userdata_bucket), so turning it off loses only cache.
   EOT
   type        = number
   default     = null

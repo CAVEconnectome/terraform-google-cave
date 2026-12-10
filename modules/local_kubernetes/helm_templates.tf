@@ -73,10 +73,11 @@ resource "local_file" "values_ray" {
 resource "local_file" "values_cave_diver" {
   filename = "${var.helm_config_dir}/cave-diver.defaults.yaml"
   content = templatefile("${path.module}/templates/cave-diver.tpl", {
-    project_id              = var.project_id,
-    service_account_name    = local.cave_diver_storage_enabled ? var.cave_diver_kubernetes_service_account_name : "",
-    gcs_enabled             = var.cave_diver_gcs_bucket != "",
-    gcs_bucket              = var.cave_diver_gcs_bucket,
+    project_id           = var.project_id,
+    service_account_name = local.cave_diver_storage_enabled ? var.cave_diver_kubernetes_service_account_name : "",
+    gcs_enabled          = var.cave_diver_gcs_bucket != "",
+    gcs_bucket           = var.cave_diver_gcs_bucket,
+    userdata_bucket      = var.cave_diver_userdata_bucket,
     # Same normalisation as local_infrastructure (exactly one trailing slash),
     # so the app writes into the partitions the bucket lifecycle rules match
     # even when this module is given the prefix directly.
@@ -165,7 +166,7 @@ resource "local_file" "values_pcgl2cache" {
     cave_secret_name            = var.cave_secret_name,
     # Same source and fallback as pychunkedgraph's limiter, so every service's
     # rate limits share one Redis and one bucket namespace.
-    mat_redis_host              = var.mat_redis_host != "" ? var.mat_redis_host : var.pcg_redis_host
+    mat_redis_host = var.mat_redis_host != "" ? var.mat_redis_host : var.pcg_redis_host
   })
   file_permission = "0644"
 }

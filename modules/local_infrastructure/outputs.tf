@@ -71,13 +71,18 @@ output "materialization_upload_bucket_path" {
 }
 
 output "cave_diver_cache_bucket_name" {
-  description = "CAVE Diver cache/userdata bucket, whether created here or supplied as an existing bucket; empty when disabled."
+  description = "CAVE Diver cache bucket, whether created here or supplied as an existing bucket; empty when disabled."
   value       = local.cave_diver_cache_enabled ? local.cave_diver_cache_bucket_name : ""
 }
 
 output "cave_diver_gcs_prefix" {
   description = "Normalized object prefix paired with the managed cache lifecycle rules."
   value       = local.cave_diver_cache_prefix
+}
+
+output "cave_diver_userdata_bucket_name" {
+  description = "CAVE Diver userdata bucket (personal recipes), whether created here or supplied as an existing bucket; empty when disabled."
+  value       = local.cave_diver_userdata_enabled ? local.cave_diver_userdata_bucket_name : ""
 }
 
 output "cave_diver_content_bucket_name" {

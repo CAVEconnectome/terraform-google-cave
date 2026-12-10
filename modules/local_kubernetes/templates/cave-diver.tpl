@@ -12,6 +12,10 @@ caveDiver:
     bucket: ${jsonencode(gcs_bucket)}
     prefix: ${jsonencode(gcs_prefix)}
     project: ${jsonencode(project_id)}
+%{ if userdata_bucket != "" ~}
+  userdata:
+    bucket: ${jsonencode(userdata_bucket)}
+%{ endif ~}
 %{ if content_base_uri != "" ~}
   contentBaseUri: ${jsonencode(content_base_uri)}
 %{ endif ~}

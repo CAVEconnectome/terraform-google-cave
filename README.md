@@ -53,27 +53,36 @@ in the long-lived `local_infrastructure` Terragrunt unit:
 
 ```hcl
 inputs = {
-  cave_diver_create_cache_bucket   = true
-  cave_diver_create_content_bucket = true
-  cave_diver_gcs_prefix            = "production/cache/"
+  cave_diver_create_cache_bucket    = true
+  cave_diver_create_userdata_bucket = true
+  cave_diver_create_content_bucket  = true
 }
 ```
 
 The static module exposes the resolved names/URI as
 `cave_diver_cache_bucket_name`, `cave_diver_gcs_prefix`,
-`cave_diver_content_bucket_name`, and `cave_diver_content_base_uri`; pass those
+`cave_diver_userdata_bucket_name`, `cave_diver_content_bucket_name`, and
+`cave_diver_content_base_uri`; pass those
 dependency outputs to the `local_kubernetes` unit as shown in the Cookiecutter
 template. Passing the resolved prefix is important: it guarantees the app
 writes into the same partitions targeted by the bucket lifecycle. Created
 cache buckets include rules for `<prefix>/default/` (2 days) and
-`<prefix>/longlived/` (730 days). Marker files, dataset content, and personal
-recipes do not match those rules.
+`<prefix>/longlived/` (730 days). Marker files and dataset content do not
+match those rules.
+
+Personal recipes go in the separate userdata bucket, never in the cache
+bucket: they are the only copy of something a user made, and a cache is
+disposable. The userdata bucket has no lifecycle rules, keeps the GCS default
+soft-delete window, and has object versioning on. Layout is
+`userdata/<user_id>/<datastack>/<id>.yaml`, so copying recipes between users
+or projects is a plain object copy. Without it, personal recipes stay in each
+user's browser.
 
 GCS soft delete (7 days by default) keeps every deleted cache object billable
 for that long, which multiplies what a two-day cache costs to store. Set
 `cave_diver_cache_soft_delete_retention_days = 0` to turn it off on a managed
-cache bucket. It is bucket-wide, so that also removes the recovery window for
-personal recipes; the default (`null`) leaves the GCS behaviour unchanged.
+cache bucket; nothing a user made lives there. The default (`null`) leaves the
+GCS behaviour unchanged.
 
 The generated `helmfile.yaml.example` lists the `cave-diver` release with
 `installed: false`. The chart will not render until
@@ -100,15 +109,16 @@ Existing buckets retain their externally managed lifecycle configuration.
 When any resolved `gs://` input is present, the Kubernetes module creates a
 dedicated Google ServiceAccount and Kubernetes ServiceAccount, binds them with
 GKE Workload Identity, and grants only `roles/storage.objectUser` on the cache
-bucket plus `roles/storage.objectViewer` on separate content buckets. It
+and userdata buckets plus `roles/storage.objectViewer` on separate content
+buckets. It
 creates no JSON service-account key and no CAVE token secret.
 
 Deployment-owned YAML stays in the environment repository. Add a
 `cave-diver.yaml.gotmpl` after the generated defaults in Helmfile and populate
 `caveDiver.deploymentConfig.files` with Helmfile's `readFile`; the chart
 projects those keys into `/app/config`. Recipes under the GCS content URI form
-the independently updated dataset layer, while personal recipes use the cache
-bucket's `userdata/` prefix. See the cave-diver chart README for the complete
+the independently updated dataset layer, while personal recipes use the
+userdata bucket. See the cave-diver chart README for the complete
 file example and path contract.
 
 ### Visual overview
