@@ -341,6 +341,17 @@ variable "cave_diver_gcs_prefix" {
   default     = "cache/"
 }
 
+variable "cave_diver_userdata_bucket" {
+  description = "GCS bucket name for CAVE Diver per-user files (personal recipes). Empty keeps personal recipes in the browser only and skips the bucket IAM grant. Keep it separate from the cache bucket."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cave_diver_userdata_bucket == "" || can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_userdata_bucket))
+    error_message = "cave_diver_userdata_bucket must be empty or a bucket name without a gs:// prefix."
+  }
+}
+
 variable "cave_diver_image_tag" {
   description = "Override image tag for the CAVE Diver chart (empty → chart appVersion)."
   type        = string

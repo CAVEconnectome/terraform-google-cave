@@ -41,6 +41,7 @@ inputs = {
   # the helmfile tree and load it with cave-diver.yaml.gotmpl + readFile.
   cave_diver_gcs_bucket              = dependency.static.outputs.cave_diver_cache_bucket_name
   cave_diver_gcs_prefix              = dependency.static.outputs.cave_diver_gcs_prefix
+  cave_diver_userdata_bucket         = dependency.static.outputs.cave_diver_userdata_bucket_name
   cave_diver_content_base_uri        = dependency.static.outputs.cave_diver_content_base_uri
   cave_diver_feature_tables_base_uri = dependency.static.outputs.cave_diver_content_base_uri
 }

@@ -26,10 +26,16 @@ locals {
       local.cave_diver_content_bucket,
       local.cave_diver_feature_tables_bucket,
     ])),
-    toset(compact([var.cave_diver_gcs_bucket])),
+    toset(compact([var.cave_diver_gcs_bucket, var.cave_diver_userdata_bucket])),
   )
+  # Buckets the service writes to: the cache, and per-user files. One grant
+  # per distinct bucket if a deployment points both at the same one.
+  cave_diver_write_buckets = toset(compact([
+    var.cave_diver_gcs_bucket,
+    var.cave_diver_userdata_bucket,
+  ]))
   cave_diver_storage_enabled = (
-    var.cave_diver_gcs_bucket != "" ||
+    length(local.cave_diver_write_buckets) > 0 ||
     length(local.cave_diver_read_buckets) > 0
   )
   cave_diver_ksa_member = format(
@@ -72,12 +78,12 @@ resource "google_service_account_iam_member" "cave_diver_workload_identity" {
   member             = local.cave_diver_ksa_member
 }
 
-# objectUser covers cache reads/writes and personal-recipe deletes without
-# granting bucket administration.
-resource "google_storage_bucket_iam_member" "cave_diver_cache_object_user" {
-  count = var.cave_diver_gcs_bucket != "" ? 1 : 0
+# objectUser covers cache reads/writes and personal-recipe saves/deletes
+# without granting bucket administration.
+resource "google_storage_bucket_iam_member" "cave_diver_object_user" {
+  for_each = local.cave_diver_write_buckets
 
-  bucket = var.cave_diver_gcs_bucket
+  bucket = each.value
   role   = "roles/storage.objectUser"
   member = "serviceAccount:${google_service_account.cave_diver[0].email}"
 }
