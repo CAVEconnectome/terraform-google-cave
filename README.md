@@ -78,11 +78,12 @@ soft-delete window, and has object versioning on. Layout is
 or projects is a plain object copy. Without it, personal recipes stay in each
 user's browser.
 
-GCS soft delete (7 days by default) keeps every deleted cache object billable
-for that long, which multiplies what a two-day cache costs to store. Set
-`cave_diver_cache_soft_delete_retention_days = 0` to turn it off on a managed
-cache bucket; nothing a user made lives there. The default (`null`) leaves the
-GCS behaviour unchanged.
+Soft delete is off on a managed cache bucket
+(`cave_diver_cache_soft_delete_retention_days = 0`). Everything in it can be
+regenerated from CAVE, and GCS soft delete (7 days by default) would keep every
+expired cache object billable for that long, multiplying what a two-day cache
+costs to store. Set the input to `null` for the GCS default, or to 7-90 days.
+The userdata bucket is the opposite case and keeps soft delete.
 
 The generated `helmfile.yaml.example` lists the `cave-diver` release with
 `installed: false`. The chart will not render until
