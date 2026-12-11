@@ -7,6 +7,9 @@ resource "google_pubsub_subscription" "l2cache_update" {
   name                 = "${var.cluster_prefix}_L2CACHE_WORKER"
   topic                = google_pubsub_topic.l2cache.name
   ack_deadline_seconds = 60
+  expiration_policy {
+    ttl = ""
+  }
   retry_policy {
     maximum_backoff = "10s"
   }
@@ -23,6 +26,7 @@ resource "google_pubsub_subscription" "pychunkedgraph_remesh" {
   retry_policy {
     maximum_backoff = "10s"
   }
+
   filter = "attributes.remesh_priority=\"true\""
 }
 
@@ -32,6 +36,9 @@ resource "google_pubsub_subscription" "pychunkedgraph_low_priority_remesh" {
   ack_deadline_seconds = 600
   retry_policy {
     maximum_backoff = "10s"
+  }
+  expiration_policy {
+    ttl = ""
   }
   filter = "attributes.remesh_priority=\"false\""
 }
@@ -43,6 +50,9 @@ resource "google_pubsub_subscription" "l2cache_trigger" {
   retry_policy {
     maximum_backoff = "10s"
   }
+  expiration_policy {
+    ttl = ""
+  }
   filter = "attributes.remesh_priority=\"true\""
 }
 
@@ -52,6 +62,9 @@ resource "google_pubsub_subscription" "l2cache_trigger_low_priority" {
   ack_deadline_seconds = 600
   retry_policy {
     maximum_backoff = "10s"
+  }
+  expiration_policy {
+    ttl = ""
   }
   filter = "attributes.remesh_priority=\"false\""
 }
@@ -95,7 +108,9 @@ resource "google_pubsub_subscription" "skeletoncache_high_retrieve" {
     minimum_backoff = var.skeletoncache_retry_min_backoff
     maximum_backoff = var.skeletoncache_retry_max_backoff
   }
-
+  expiration_policy {
+    ttl = ""
+  }
   dead_letter_policy {
     dead_letter_topic     = google_pubsub_topic.skeletoncache_dead_letter.id
     max_delivery_attempts = var.skeletoncache_max_delivery_attempts
@@ -110,7 +125,9 @@ resource "google_pubsub_subscription" "skeletoncache_low_retrieve" {
     minimum_backoff = var.skeletoncache_retry_min_backoff
     maximum_backoff = var.skeletoncache_retry_max_backoff
   }
-
+  expiration_policy {
+    ttl = ""
+  }
   dead_letter_policy {
     dead_letter_topic     = google_pubsub_topic.skeletoncache_dead_letter.id
     max_delivery_attempts = var.skeletoncache_max_delivery_attempts
@@ -123,6 +140,9 @@ resource "google_pubsub_subscription" "skeletoncache_dead_letter_retrieve" {
   ack_deadline_seconds = 600
   retry_policy {
     maximum_backoff = "10s"
+  }
+  expiration_policy {
+    ttl = ""
   }
 }
 
