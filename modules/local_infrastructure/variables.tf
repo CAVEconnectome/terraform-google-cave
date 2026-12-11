@@ -340,16 +340,16 @@ variable "cave_diver_gcs_prefix" {
 
 variable "cave_diver_cache_soft_delete_retention_days" {
   description = <<-EOT
-    Soft-delete retention for a Terraform-managed cache bucket, in days. Null
-    leaves the GCS default (7 days). Soft delete keeps every deleted object
-    billable for the retention period, and this bucket deletes its ordinary
-    cache objects after cave_diver_cache_default_retention_days, so the default
-    multiplies stored cache several times over. 0 turns it off. Nothing a user
-    made lives in this bucket (personal recipes have their own, see
-    cave_diver_create_userdata_bucket), so turning it off loses only cache.
+    Soft-delete retention for a Terraform-managed cache bucket, in days. 0 (the
+    default) turns soft delete off: everything in this bucket can be regenerated
+    from CAVE, and soft delete would keep every expired cache object billable
+    for the retention period on top of its 2-day lifetime. Null leaves the GCS
+    default (7 days). Nothing a user made lives here; personal recipes have
+    their own bucket (cave_diver_create_userdata_bucket), which keeps the GCS
+    default soft delete and has object versioning on.
   EOT
   type        = number
-  default     = null
+  default     = 0
 
   validation {
     condition = var.cave_diver_cache_soft_delete_retention_days == null || try(
