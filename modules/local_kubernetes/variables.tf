@@ -347,3 +347,82 @@ variable "ray_deltalake_bucket_name" {
   type        = string
   default     = ""
 }
+
+# --- CAVE Diver ---
+variable "cave_diver_gcs_bucket" {
+  description = "GCS bucket name for the CAVE Diver L2 cache. Empty disables the L2 cache (L1-only) and skips the bucket IAM grant."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cave_diver_gcs_bucket == "" || can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_gcs_bucket))
+    error_message = "cave_diver_gcs_bucket must be empty or a bucket name without a gs:// prefix."
+  }
+}
+
+variable "cave_diver_gcs_prefix" {
+  description = "Object-name prefix inside the CAVE Diver cache bucket."
+  type        = string
+  default     = "cache/"
+}
+
+variable "cave_diver_userdata_bucket" {
+  description = "GCS bucket name for CAVE Diver per-user files (personal recipes). Empty keeps personal recipes in the browser only and skips the bucket IAM grant. Keep it separate from the cache bucket."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cave_diver_userdata_bucket == "" || can(regex("^[a-z0-9][a-z0-9._-]*[a-z0-9]$", var.cave_diver_userdata_bucket))
+    error_message = "cave_diver_userdata_bucket must be empty or a bucket name without a gs:// prefix."
+  }
+}
+
+variable "cave_diver_image_tag" {
+  description = "Override image tag for the CAVE Diver chart (empty → chart appVersion)."
+  type        = string
+  default     = ""
+}
+
+variable "cave_diver_content_base_uri" {
+  description = "Base URI for dataset-managed CAVE Diver content (for example gs://bucket/prefix). Empty disables the dataset recipe overlay."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cave_diver_content_base_uri == "" || can(regex("^(gs|file)://", var.cave_diver_content_base_uri))
+    error_message = "cave_diver_content_base_uri must be empty or use gs:// or file://."
+  }
+}
+
+variable "cave_diver_feature_tables_base_uri" {
+  description = "Base URI for feature-table catalogs (for example gs://bucket/prefix). Empty uses deployment files under /app/config."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cave_diver_feature_tables_base_uri == "" || can(regex("^(gs|file)://", var.cave_diver_feature_tables_base_uri))
+    error_message = "cave_diver_feature_tables_base_uri must be empty or use gs:// or file://."
+  }
+}
+
+variable "cave_diver_kubernetes_service_account_name" {
+  description = "Kubernetes ServiceAccount name created for CAVE Diver Workload Identity when GCS is configured."
+  type        = string
+  default     = "cave-diver"
+
+  validation {
+    condition     = length(var.cave_diver_kubernetes_service_account_name) <= 63 && can(regex("^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", var.cave_diver_kubernetes_service_account_name))
+    error_message = "cave_diver_kubernetes_service_account_name must be a valid Kubernetes DNS label."
+  }
+}
+
+variable "cave_diver_kubernetes_namespace" {
+  description = "Namespace for the CAVE Diver Kubernetes ServiceAccount and Helm release."
+  type        = string
+  default     = "default"
+
+  validation {
+    condition     = length(var.cave_diver_kubernetes_namespace) <= 63 && can(regex("^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", var.cave_diver_kubernetes_namespace))
+    error_message = "cave_diver_kubernetes_namespace must be a valid Kubernetes namespace name."
+  }
+}

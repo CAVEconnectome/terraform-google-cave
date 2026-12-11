@@ -70,3 +70,27 @@ output "materialization_upload_bucket_path" {
   description = "Full bucket path for materialization uploads (includes path suffix if provided, for Helm/config)"
 }
 
+output "cave_diver_cache_bucket_name" {
+  description = "CAVE Diver cache bucket, whether created here or supplied as an existing bucket; empty when disabled."
+  value       = local.cave_diver_cache_enabled ? local.cave_diver_cache_bucket_name : ""
+}
+
+output "cave_diver_gcs_prefix" {
+  description = "Normalized object prefix paired with the managed cache lifecycle rules."
+  value       = local.cave_diver_cache_prefix
+}
+
+output "cave_diver_userdata_bucket_name" {
+  description = "CAVE Diver userdata bucket (personal recipes), whether created here or supplied as an existing bucket; empty when disabled."
+  value       = local.cave_diver_userdata_enabled ? local.cave_diver_userdata_bucket_name : ""
+}
+
+output "cave_diver_content_bucket_name" {
+  description = "CAVE Diver dataset-content bucket, whether created here or supplied as an existing bucket; empty when disabled."
+  value       = local.cave_diver_content_enabled ? local.cave_diver_content_bucket_name : ""
+}
+
+output "cave_diver_content_base_uri" {
+  description = "Root gs:// URI for CAVE Diver recipes and feature-table content; empty when the content bucket is disabled."
+  value       = local.cave_diver_content_enabled ? "gs://${local.cave_diver_content_bucket_name}/" : ""
+}
