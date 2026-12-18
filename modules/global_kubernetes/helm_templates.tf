@@ -67,3 +67,13 @@ resource "local_file" "values_nglstate" {
   # The secret must hold a key before helmfile resolves the ref above.
   depends_on = [google_secret_manager_secret_version.nglstate_secret_version]
 }
+
+resource "local_file" "values_infoservice" {
+  filename = "${var.helm_config_dir}/infoservice.defaults.yaml"
+  content = templatefile("${path.module}/templates/infoservice.tpl", {
+    terraform_state_url = var.helm_terraform_state_url
+    secrets_project_id  = var.project_id
+    cave_secret_name    = var.cave_secret_name
+  })
+  file_permission = "0644"
+}
