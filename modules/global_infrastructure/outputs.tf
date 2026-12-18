@@ -48,3 +48,23 @@ output "skeleton_cache_cloudpath" {
   value       = local.skeleton_cache_cloudpath_final
   description = "Full gs:// cloud path where skeletons are stored (may include a path suffix)"
 }
+
+output "datastore_project_id" {
+  value       = google_firestore_database.datastore.project
+  description = "Project that holds the Datastore database used by nglstate (nglstate PROJECT_ID)"
+}
+
+output "datastore_database_name" {
+  value       = google_firestore_database.datastore.name
+  description = "Firestore database (Datastore mode) used by nglstate"
+}
+
+output "datastore_location_id" {
+  value       = google_firestore_database.datastore.location_id
+  description = "Location of the Datastore database"
+}
+
+output "datastore_namespace" {
+  value       = var.datastore_namespace
+  description = "Datastore namespace for shortened neuroglancer states (nglstate.jsonDbTableName)"
+}

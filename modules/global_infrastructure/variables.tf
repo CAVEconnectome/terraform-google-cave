@@ -129,3 +129,21 @@ variable "skeleton_cache_public_read" {
   type        = bool
   default     = false
 }
+
+variable "datastore_database_name" {
+  description = "Firestore database (in Datastore mode) that backs the nglstate link shortener. NeuroglancerJsonServer only reads the project's \"(default)\" database, so change this only if the server learns to use a named one."
+  type        = string
+  default     = "(default)"
+}
+
+variable "datastore_location_id" {
+  description = "Location of the Datastore database: a region such as us-east1, or a multi-region such as nam5. Blank uses var.region. It cannot change after creation, so when adopting an existing database it must match that database's location or Terraform plans a replacement."
+  type        = string
+  default     = ""
+}
+
+variable "datastore_namespace" {
+  description = "Datastore namespace that holds the shortened neuroglancer states. It is passed to the nglstate chart as nglstate.jsonDbTableName (JSON_DB_TABLE_NAME in CAVEdeployment environment files)."
+  type        = string
+  default     = "neuroglancerjsondb"
+}

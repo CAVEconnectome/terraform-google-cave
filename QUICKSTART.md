@@ -24,7 +24,8 @@ At a glance:
 gcloud services enable \
   compute.googleapis.com container.googleapis.com dns.googleapis.com \
   redis.googleapis.com sqladmin.googleapis.com secretmanager.googleapis.com \
-  iam.googleapis.com cloudresourcemanager.googleapis.com
+  iam.googleapis.com cloudresourcemanager.googleapis.com \
+  firestore.googleapis.com datastore.googleapis.com
 ```
 
 ## Create Terraform state bucket
