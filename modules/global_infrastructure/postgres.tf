@@ -31,14 +31,16 @@ resource "google_sql_database_instance" "postgres" {
   }
 }
 
-resource "google_sql_database" "annotation" {
-  name     = "annotation"
+# Databases for the global services. CAVEdeployment named them with
+# SQL_AUTH_DB_NAME and SQL_INFO_DB_NAME (often "authentication" and "infoservice").
+resource "google_sql_database" "auth" {
+  name     = var.auth_db_name
   project  = var.project_id
   instance = google_sql_database_instance.postgres.name
 }
 
-resource "google_sql_database" "materialization" {
-  name     = "materialization"
+resource "google_sql_database" "info" {
+  name     = var.info_db_name
   project  = var.project_id
   instance = google_sql_database_instance.postgres.name
 }

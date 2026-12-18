@@ -134,6 +134,8 @@ CAVEdeployment had you create a Datastore by hand for the nglstate (neuroglancer
 
 Running `../scripts/terragrunt_import.sh` from `<global_environment_name>/static` imports the database. It first reads the database's real location and mode with `gcloud firestore databases describe`. If the location differs from root.hcl, it stops and prints the value to set, because a mismatched location would make terraform try to replace the database that holds every shortened link. The module sets `deletion_policy = "ABANDON"`, so destroying the module never deletes the links.
 
+The same script imports the bucket that holds the links' JSON bodies, named by `nglstate_bucket_path` (`$NGLSTATE_BUCKET_PATH`; it may point at a folder, as in `gs://nglstate/global`). It checks that the bucket is in your project and that its location matches `nglstate_bucket_location`. An imported bucket keeps its access settings and autoclass policy, and `prevent_destroy` guards it.
+
 ## Apply the full stack
 After the static imports succeed, run the entire environment so that Terragrunt applies the cluster and the new `kubernetes/` module in the right order. Always execute this from the environment root (for example `ltv/ltv7` for a cluster named `ltv7`).
 ```

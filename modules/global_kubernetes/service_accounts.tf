@@ -61,3 +61,43 @@ resource "google_service_account_key" "clouddns_key" {
 # and its database access goes through the cloudsql-proxy sidecar above. The
 # legacy AUTH_SERVICE_ACCOUNT_SECRET / OAUTH_CLIENT_SECRET pair in
 # CAVEdeployment was never read by the application.
+
+# nglstate (NeuroglancerJsonServer) Service Account
+# Reads and writes shortened states: index entities in Datastore and the JSON
+# bodies in the nglstate bucket. Its key reaches the chart through
+# nglstate.secretFiles (ref+gcpsecrets against the secret below).
+resource "google_service_account" "nglstate" {
+  account_id   = "nglstate-${var.cluster_prefix}-${terraform.workspace}"
+  display_name = "nglstate-${var.cluster_prefix}-${terraform.workspace}"
+  project      = var.project_id
+}
+
+resource "google_project_iam_member" "nglstate_datastore_user" {
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = "serviceAccount:${google_service_account.nglstate.email}"
+}
+
+resource "google_storage_bucket_iam_member" "nglstate_bucket_object_admin" {
+  bucket = var.nglstate_bucket_name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.nglstate.email}"
+}
+
+resource "google_service_account_key" "nglstate_key" {
+  service_account_id = google_service_account.nglstate.name
+  private_key_type   = local.sa_key_private_type
+}
+
+resource "google_secret_manager_secret" "nglstate_secret" {
+  secret_id = format("nglstate-google-secret-%s-%s", var.cluster_prefix, terraform.workspace)
+  project   = var.project_id
+  replication {
+    auto {}
+  }
+}
+
+resource "google_secret_manager_secret_version" "nglstate_secret_version" {
+  secret      = google_secret_manager_secret.nglstate_secret.id
+  secret_data = base64decode(google_service_account_key.nglstate_key.private_key)
+}

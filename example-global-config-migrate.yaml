@@ -14,6 +14,14 @@ default_context:
   docker_registry: "$DOCKER_REPOSITORY"
   local_modules_repo: "" # blank uses the pinned registry modules; set to a terraform-google-cave checkout next to this repo to source modules locally
   letsencrypt_email: "$LETSENCRYPT_EMAIL"
+  global_server: "$GLOBAL_SERVER"
+  cave_secret_name: "my-cave-secret" # Secret Manager secret holding {"token": ...}; see MIGRATION.md
+  auth_oauth_secret_name: "my-oauth-client" # Secret Manager secret holding the OAuth client JSON you stored as $AUTH_OAUTH_SECRET
+  auth_db_name: "$SQL_AUTH_DB_NAME"
+  info_db_name: "$SQL_INFO_DB_NAME"
+  redis_name_override: "$REDIS_NAME"
+  nglstate_bucket_path: "$NGLSTATE_BUCKET_PATH" # scripts/terragrunt_import.sh imports this bucket into terraform
+  nglstate_bucket_location: "$REGION" # the import script stops and tells you if the bucket really lives elsewhere
   # Datastore that holds the shortened neuroglancer links (nglstate). CAVEdeployment always used the
   # project's (default) database; JSON_DB_TABLE_NAME was its namespace. scripts/terragrunt_import.sh
   # imports the database and stops if datastore_location differs from where it really is.

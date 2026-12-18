@@ -37,12 +37,6 @@ variable "domain_name" {
   type        = string
 }
 
-variable "pcg_redis_name_override" {
-  description = "Override for the PCG Redis name"
-  type        = string
-  default     = ""
-}
-
 variable "vpc_name_override" {
   description = "Override for the VPC name"
   type        = string
@@ -50,8 +44,8 @@ variable "vpc_name_override" {
 }
 
 locals {
-  pcg_redis_name = var.pcg_redis_name_override != "" ? var.pcg_redis_name_override : "${var.owner}-${var.environment}-pcg-redis"
-  vpc_name       = var.vpc_name_override != "" ? var.vpc_name_override : "${var.owner}-${var.environment}-vpc"
+  redis_name = var.redis_name_override != "" ? var.redis_name_override : "${var.owner}-${var.environment}-redis"
+  vpc_name   = var.vpc_name_override != "" ? var.vpc_name_override : "${var.owner}-${var.environment}-vpc"
 }
 
 variable "sql_instance_cpu" {
@@ -100,12 +94,6 @@ variable "sql_work_mem_mb" {
   default     = 64
 }
 
-variable "pcg_redis_memory_size_gb" {
-  type        = number
-  default     = 1
-  description = "redis instance size"
-}
-
 variable "redis_version" {
   type        = string
   default     = "7_2"
@@ -116,18 +104,6 @@ variable "sql_max_connections" {
   description = "Maximum number of Postgres connections (max_connections database flag)"
   type        = number
   default     = 20000
-}
-
-variable "skeleton_cache_cloudpath" {
-  description = "Optional gs:// cloud path where skeletons are stored (e.g., gs://bucket/path). If empty, a default bucket is created and used (gs://<bucket>)."
-  type        = string
-  default     = ""
-}
-
-variable "skeleton_cache_public_read" {
-  description = "Enable public read (allUsers) for the Skeleton Cache bucket."
-  type        = bool
-  default     = false
 }
 
 variable "datastore_database_name" {
@@ -146,4 +122,40 @@ variable "datastore_namespace" {
   description = "Datastore namespace that holds the shortened neuroglancer states. It is passed to the nglstate chart as nglstate.jsonDbTableName (JSON_DB_TABLE_NAME in CAVEdeployment environment files)."
   type        = string
   default     = "neuroglancerjsondb"
+}
+
+variable "redis_name_override" {
+  description = "Name of an existing Redis instance to adopt (REDIS_NAME in a CAVEdeployment environment file). Blank names it <owner>-<environment>-redis."
+  type        = string
+  default     = ""
+}
+
+variable "redis_memory_size_gb" {
+  type        = number
+  default     = 1
+  description = "Redis instance size in GB"
+}
+
+variable "auth_db_name" {
+  description = "Cloud SQL database for the auth service (SQL_AUTH_DB_NAME in a CAVEdeployment environment file)"
+  type        = string
+  default     = "auth"
+}
+
+variable "info_db_name" {
+  description = "Cloud SQL database for the info service (SQL_INFO_DB_NAME in a CAVEdeployment environment file)"
+  type        = string
+  default     = "info"
+}
+
+variable "nglstate_bucket_path" {
+  description = "gs:// path where nglstate stores state JSON, possibly a folder in the bucket (NGLSTATE_BUCKET_PATH in a CAVEdeployment environment file). Terraform manages the bucket it names; import an existing one with scripts/terragrunt_import.sh. Blank uses a bucket named <project_id>-<environment>-nglstate."
+  type        = string
+  default     = ""
+}
+
+variable "nglstate_bucket_location" {
+  description = "Location of the nglstate bucket (e.g. us-east1 or US). Blank uses var.region. It cannot change in place, so when importing an existing bucket it must match that bucket's location."
+  type        = string
+  default     = ""
 }

@@ -14,11 +14,6 @@ output "region" {
   value = var.region
 }
 
-output "pcg_redis_host" {
-  value       = google_redis_instance.pcg_redis.host
-  description = "The ip of the pcg_redis host"
-}
-
 output "network_name" {
   value       = google_compute_network.vpc.name
   description = "The network name"
@@ -39,16 +34,6 @@ output "sql_instance_name" {
   description = "The name of the SQL instance"
 }
 
-output "skeleton_cache_bucket_name" {
-  value       = google_storage_bucket.skeleton_cache.name
-  description = "Reusable GCS bucket name for SkeletonService cache"
-}
-
-output "skeleton_cache_cloudpath" {
-  value       = local.skeleton_cache_cloudpath_final
-  description = "Full gs:// cloud path where skeletons are stored (may include a path suffix)"
-}
-
 output "datastore_project_id" {
   value       = google_firestore_database.datastore.project
   description = "Project that holds the Datastore database used by nglstate (nglstate PROJECT_ID)"
@@ -67,4 +52,29 @@ output "datastore_location_id" {
 output "datastore_namespace" {
   value       = var.datastore_namespace
   description = "Datastore namespace for shortened neuroglancer states (nglstate.jsonDbTableName)"
+}
+
+output "redis_host" {
+  value       = google_redis_instance.redis.host
+  description = "IP of the Redis instance shared by the global services"
+}
+
+output "auth_db_name" {
+  value       = google_sql_database.auth.name
+  description = "Cloud SQL database for the auth service"
+}
+
+output "info_db_name" {
+  value       = google_sql_database.info.name
+  description = "Cloud SQL database for the info service"
+}
+
+output "nglstate_bucket_name" {
+  value       = local.nglstate_bucket_name
+  description = "Bucket where nglstate stores state JSON"
+}
+
+output "nglstate_bucket_path" {
+  value       = local.nglstate_bucket_path
+  description = "Full gs:// path where nglstate stores state JSON (nglstate.bucketPath)"
 }

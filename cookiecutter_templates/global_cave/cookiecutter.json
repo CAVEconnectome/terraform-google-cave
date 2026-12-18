@@ -18,6 +18,14 @@
   "datastore_database_name": "(default)",
   "datastore_location": "{{ cookiecutter.region }}",
   "datastore_namespace": "neuroglancerjsondb",
+  "global_server": "{{ cookiecutter.global_environment_name }}.{{ cookiecutter.domain_name }}",
+  "cave_secret_name": "{{ cookiecutter.global_environment_name }}-cave-token",
+  "auth_oauth_secret_name": "{{ cookiecutter.global_environment_name }}-oauth-client",
+  "auth_db_name": "auth",
+  "info_db_name": "info",
+  "redis_name_override": "",
+  "nglstate_bucket_path": "",
+  "nglstate_bucket_location": "{{ cookiecutter.region }}",
   "_docs": {
     "repo_name": "Name of the new environment repository.",
     "org": "Top-level folder namespace (e.g., your org/team).",
@@ -39,6 +47,14 @@
     "local_modules_repo": "Optional: blank uses the pinned registry modules; set to a terraform-google-cave checkout next to this repo to source modules locally.",
     "datastore_database_name": "Firestore database (Datastore mode) that stores shortened neuroglancer links. Leave as (default): CAVEdeployment always used it, and the nglstate server only reads it.",
     "datastore_location": "Location of that database (a region like us-east1, or a multi-region like nam5). Cannot change after creation. When migrating, the import script checks it against the real database.",
-    "datastore_namespace": "Datastore namespace that holds the shortened links. When migrating, use JSON_DB_TABLE_NAME from your old environment file."
+    "datastore_namespace": "Datastore namespace that holds the shortened links. When migrating, use JSON_DB_TABLE_NAME from your old environment file.",
+    "global_server": "Public hostname of the global services (auth, info, nglstate). Defaults to {global_environment_name}.{domain_name}.",
+    "cave_secret_name": "Secret Manager secret holding the CAVE service token JSON ({\"token\": ...}).",
+    "auth_oauth_secret_name": "Secret Manager secret holding the Google OAuth web client JSON that middle_auth signs in with. Created by hand in the Cloud console.",
+    "auth_db_name": "Cloud SQL database for auth. When migrating, use SQL_AUTH_DB_NAME from your old environment file.",
+    "info_db_name": "Cloud SQL database for the info service. When migrating, use SQL_INFO_DB_NAME.",
+    "redis_name_override": "Optional: existing Redis instance to adopt (REDIS_NAME when migrating). Blank names it {owner}-{global_environment_name}-redis.",
+    "nglstate_bucket_path": "Optional: gs:// path for nglstate state JSON, possibly a folder in the bucket (NGLSTATE_BUCKET_PATH when migrating). Terraform manages the bucket; the import script adopts an existing one. Blank uses {project_id}-{global_environment_name}-nglstate.",
+    "nglstate_bucket_location": "Location of the nglstate bucket (a region like us-east1, or a multi-region like US). Cannot change in place; when migrating, the import script checks it against the real bucket."
   }
 }

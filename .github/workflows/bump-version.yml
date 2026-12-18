@@ -59,6 +59,7 @@ jobs:
           FILES=(
             "cookiecutter_templates/global_cave/{{cookiecutter.global_environment_name}}/{{cookiecutter.global_cluster_prefix}}/terragrunt.hcl"
             "cookiecutter_templates/global_cave/{{cookiecutter.global_environment_name}}/static/terragrunt.hcl"
+            "cookiecutter_templates/global_cave/{{cookiecutter.global_environment_name}}/{{cookiecutter.global_cluster_prefix}}/kubernetes/terragrunt.hcl"
             "cookiecutter_templates/local_cave/{{cookiecutter.local_environment_name}}/{{cookiecutter.local_cluster_prefix}}/terragrunt.hcl"
             "cookiecutter_templates/local_cave/{{cookiecutter.local_environment_name}}/{{cookiecutter.local_cluster_prefix}}/kubernetes/terragrunt.hcl"
             "cookiecutter_templates/local_cave/{{cookiecutter.local_environment_name}}/static/terragrunt.hcl"

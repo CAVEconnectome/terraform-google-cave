@@ -182,3 +182,7 @@ variable "sticky_auth_url_prefix" {
   type        = string
   default     = "sticky_auth"
 }
+variable "nglstate_bucket_name" {
+  description = "Bucket where nglstate stores state JSON (global_infrastructure output nglstate_bucket_name); the nglstate service account gets object access to it"
+  type        = string
+}

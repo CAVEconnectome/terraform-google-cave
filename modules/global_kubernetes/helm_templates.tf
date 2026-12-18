@@ -54,3 +54,16 @@ resource "local_file" "values_auth" {
   # Do not emit helm values pointing at an OAuth client that would fail at login.
   depends_on = [terraform_data.oauth_client_gate]
 }
+
+resource "local_file" "values_nglstate" {
+  filename = "${var.helm_config_dir}/nglstate.defaults.yaml"
+  content = templatefile("${path.module}/templates/nglstate.tpl", {
+    terraform_state_url = var.helm_terraform_state_url
+    secrets_project_id  = var.project_id
+    nglstate_sa_secret  = google_secret_manager_secret.nglstate_secret.secret_id
+  })
+  file_permission = "0644"
+
+  # The secret must hold a key before helmfile resolves the ref above.
+  depends_on = [google_secret_manager_secret_version.nglstate_secret_version]
+}

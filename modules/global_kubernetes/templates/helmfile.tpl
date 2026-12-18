@@ -15,6 +15,15 @@ releases:
       - auth.defaults.yaml
       # - auth.yaml          # optional user override (secrets, scaling)
 
+  - name: nglstate
+    namespace: default
+    chart: cave/nglstate
+    version: 0.7.0
+    values:
+      - ${cluster_values}
+      - nglstate.defaults.yaml
+      # - nglstate.yaml      # optional user override (replicas, resources)
+
   # The following global services exist in legacy scripts but do not yet have charts in cave-helm-charts.
   # Add these releases if you want to deploy the rest of the global stack:
   # - name: auth
@@ -29,11 +38,6 @@ releases:
   #     - ${cluster_values}
   #     - ${cloudsql_defaults}
   #     - infoservice.defaults.yaml
-  # - name: nglstate
-  #   chart: cave/nglstate
-  #   values:
-  #     - ${cluster_values}
-  #     - nglstate.defaults.yaml
   # - name: emannotationschemas
   #   chart: cave/emannotationschemas
   #   values:
